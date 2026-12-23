@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LEAP Evidence Explorer — an interactive prototype for inspecting link-level evidence, provenance, completeness, and aggregation sensitivity.">
+  <title>LEAP Evidence Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111b2b'/%3E%3Cpath d='M13 42l14-21 12 17 12-18' fill='none' stroke='%235de2dc' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='42' r='5' fill='%23ff6b4a'/%3E%3Ccircle cx='51' cy='20' r='5' fill='%23ff6b4a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to evidence workspace</a>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="LEAP Evidence Explorer home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>
+        <strong>LEAP</strong>
+        <small>Evidence Explorer</small>
+      </span>
+    </a>
+    <div class="case-label">
+      <span class="live-dot" aria-hidden="true"></span>
+      LEAP DEMONSTRATION · TEMPEL, EINDHOVEN
+    </div>
+    <div class="semantic-stack" aria-label="Semantic technologies">
+      <span>RDF</span><span>GeoSPARQL</span><span>PROV-O</span>
+    </div>
+  </header>
+
+  <nav class="mode-nav" aria-label="Explorer modes">
+    <button class="mode-tab is-active" type="button" data-view="evidence" aria-selected="true">
+      <span>01</span> Evidence map
+    </button>
+    <button class="mode-tab" type="button" data-view="provenance" aria-selected="false">
+      <span>02</span> Provenance trail
+    </button>
+    <button class="mode-tab" type="button" data-view="validation" aria-selected="false">
+      <span>03</span> Validation lab
+    </button>
+    <button
+      class="capture-button"
+      id="hd-capture"
+      type="button"
+      data-html2canvas-ignore="true"
+      title="Download the current view as a 3× high-resolution PNG"
+    >
+      <span aria-hidden="true">⇩</span><span class="capture-label">Download HD PNG</span><b>3×</b>
+    </button>
+    <div class="dataset-note">LEAP 1.1 · <b id="header-record-count">1,788</b> link-level records</div>
+  </nav>
+
+  <div class="capture-note" id="capture-note" role="status" aria-live="polite" data-html2canvas-ignore="true">
+    Preparing the high-resolution PNG…
+  </div>
+
+  <main id="workspace">
+    <section class="view is-visible" id="view-evidence" aria-labelledby="evidence-title">
+      <div class="view-heading">
+        <div>
+          <p class="eyebrow">RQ3 · CQ4–CQ7 · Integrated evidence workspace</p>
+          <h1 id="evidence-title">Read the network as evidence.</h1>
+        </div>
+        <p class="view-intro">One reference network connects walking activity, flood exposure, and plan-specific effects without detaching values from their analytical context.</p>
+      </div>
+
+      <div class="metrics" aria-label="Current evidence summary">
+        <article><span>REFERENCE LINKS</span><strong id="metric-links">418</strong><small>common spatial units</small></article>
+        <article><span>CURRENT PRIORITY SET</span><strong id="metric-priority">10</strong><small id="metric-priority-detail">BUI09 · max · &gt;100</small></article>
+        <article><span>VISIBLE RECORDS</span><strong id="metric-records">418</strong><small id="metric-record-detail">baseline flood</small></article>
+        <article class="metric-alert"><span>MISSING EFFECTS</span><strong id="metric-missing">0</strong><small id="metric-missing-detail">all expected records present</small></article>
+      </div>
+
+      <div class="evidence-grid">
+        <aside class="control-panel" aria-label="Evidence controls">
+          <div class="panel-heading">
+            <span class="panel-index">A</span>
+            <div><small>QUERY CONTEXT</small><h2>Evidence lens</h2></div>
+          </div>
+
+          <fieldset>
+            <legend>Rainfall scenario</legend>
+            <div class="segmented" id="scenario-controls">
+              <button type="button" data-scenario="BUI08"><b>BUI08</b><small>19.8 mm · 60 min</small></button>
+              <button type="button" class="is-active" data-scenario="BUI09"><b>BUI09</b><small>29.4 mm · 60 min</small></button>
+              <button type="button" data-scenario="BUI10"><b>BUI10</b><small>35.7 mm · 45 min</small></button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Map evidence</legend>
+            <div class="layer-list" id="layer-controls">
+              <button type="button" data-layer="walking"><span class="layer-icon walking-icon"></span><span><b>Walking activity</b><small>modeled traversals</small></span></button>
+              <button type="button" data-layer="flood"><span class="layer-icon flood-icon"></span><span><b>Flood exposure</b><small>depth classification</small></span></button>
+              <button type="button" class="is-active" data-layer="priority"><span class="layer-icon priority-icon"></span><span><b>Priority links</b><small>walking Q4 ∩ flood DN4</small></span></button>
+              <button type="button" data-layer="intervention"><span class="layer-icon effect-icon"></span><span><b>Intervention effect</b><small>post-intervention depth</small></span></button>
+            </div>
+          </fieldset>
+
+          <fieldset id="aggregation-field">
+            <legend>Flood aggregation</legend>
+            <div class="toggle-pair" id="aggregation-controls">
+              <button type="button" class="is-active" data-aggregation="max">Maximum</button>
+              <button type="button" data-aggregation="p95">95th percentile</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <div class="legend-row"><legend>Walking threshold</legend><output id="threshold-output">&gt; 100</output></div>
+            <input id="threshold-slider" type="range" min="60" max="140" step="1" value="100" aria-label="Walking activity threshold">
+            <div class="range-labels"><span>60</span><span>140 traversals</span></div>
+            <button class="test-preset" type="button" id="completeness-preset">Run CQ5 completeness test: &gt;80</button>
+          </fieldset>
+
+          <fieldset id="plan-field">
+            <legend>NbS plan</legend>
+            <label class="select-wrap">
+              <span class="sr-only">Select nature-based solution plan</span>
+              <select id="plan-select">
+                <option>Permeable parking lots</option>
+                <option>Permeable roads</option>
+                <option selected>Ponds</option>
+              </select>
+            </label>
+          </fieldset>
+
+          <div class="legend-card" id="map-legend"></div>
+        </aside>
+
+        <section class="map-panel" aria-label="Reference-link evidence map">
+          <div class="map-toolbar">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="link-search" type="search" placeholder="Find link ID…" aria-label="Find reference link by ID">
+            </label>
+            <span class="map-status"><i></i><b id="map-status-label">PRIORITY</b> · <span id="map-status-scenario">BUI09</span></span>
+            <button type="button" id="fit-map">Fit network</button>
+          </div>
+          <div id="map" role="application" aria-label="OpenStreetMap showing reference links in Tempel"></div>
+          <div class="map-caption"><span>OSM basemap</span><span>Click any link to inspect its evidence record.</span></div>
+        </section>
+
+        <aside class="inspector" aria-live="polite">
+          <div class="panel-heading inspector-heading">
+            <span class="panel-index">B</span>
+            <div><small>SELECTED REFERENCE UNIT</small><h2 id="selected-link-title">Link 336</h2></div>
+            <span class="status-pill" id="selected-priority">PRIORITY</span>
+          </div>
+          <div class="link-meta" id="link-meta"></div>
+
+          <section class="evidence-card walking-card">
+            <div class="card-kicker"><span></span>Walking activity</div>
+            <div class="hero-measure"><strong id="walking-value">367</strong><span>traversals</span><em id="walking-class">Q4</em></div>
+            <div class="record-ref" id="walking-record-ref"></div>
+          </section>
+
+          <section class="evidence-card flood-card">
+            <div class="card-kicker"><span></span>Baseline flood · <b id="flood-scenario">BUI09</b></div>
+            <div class="measure-grid">
+              <div><small>MAXIMUM</small><strong id="flood-max">0.402</strong><span>m</span></div>
+              <div><small>P95</small><strong id="flood-p95">0.402</strong><span>m</span></div>
+              <div><small>MEAN</small><strong id="flood-mean">0.202</strong><span>m</span></div>
+              <em id="flood-class">DN4</em>
+            </div>
+            <div class="record-ref" id="flood-record-ref"></div>
+          </section>
+
+          <section class="evidence-card effect-card">
+            <div class="card-kicker"><span></span><b id="effect-plan">Ponds</b> effect</div>
+            <div id="effect-content"></div>
+          </section>
+
+          <button class="trace-button" type="button" id="trace-selected">Trace this evidence <span>→</span></button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-provenance" aria-labelledby="provenance-title">
+      <div class="view-heading">
+        <div><p class="eyebrow">RQ1 · CQ1–CQ2</p><h1 id="provenance-title">Follow the analytical chain.</h1></div>
+        <p class="view-intro">Trace a link-level value back through the mapping specification, activity, source output, and model run that produced it.</p>
+      </div>
+      <div class="provenance-context">
+        <div><small>REFERENCE LINK</small><strong id="prov-link">Link 336</strong></div>
+        <div><small>SCENARIO</small><strong id="prov-scenario">BUI09</strong></div>
+        <label><span>RECORD TYPE</span><select id="prov-record-type"><option value="flood">Baseline flood</option><option value="walking">Walking activity</option><option value="effect">Intervention effect</option></select></label>
+      </div>
+      <div class="provenance-stage">
+        <div class="prov-rail" id="provenance-rail"></div>
+        <aside class="prov-detail" id="provenance-detail"></aside>
+      </div>
+      <div class="namespace-strip"><span>leap:</span><span>prov:</span><span>geo:</span><span>skos:</span><p>Different vocabularies, one queryable evidence path.</p></div>
+    </section>
+
+    <section class="view" id="view-validation" aria-labelledby="validation-title">
+      <div class="view-heading">
+        <div><p class="eyebrow">RQ2 / CQ3 · RQ3 / CQ5</p><h1 id="validation-title">Test what the graph can reveal.</h1></div>
+        <p class="view-intro">A completeness test and an aggregation-sensitivity analysis reveal missing evidence and the consequences of changing an analytical choice.</p>
+      </div>
+
+      <div class="validation-grid">
+        <article class="validation-card completeness-card">
+          <header><span>01 / COMPLETENESS</span><b>CQ5</b></header>
+          <h2>Missing intervention evidence</h2>
+          <p>Lower the walking threshold to admit a newly eligible priority link, then ask which expected plan–scenario records are absent.</p>
+          <div class="test-rule"><span>Walking threshold</span><strong>&gt;100</strong><i>→</i><strong class="changed">&gt;80</strong></div>
+          <div class="finding-banner"><strong>6</strong><span>missing combinations detected</span></div>
+          <div class="gap-matrix" aria-label="Missing intervention combinations for Link 648">
+            <div class="matrix-head"></div><div class="matrix-head">BUI09</div><div class="matrix-head">BUI10</div>
+            <div class="matrix-label">Parking lots</div><div class="gap-cell">MISSING</div><div class="gap-cell">MISSING</div>
+            <div class="matrix-label">Roads</div><div class="gap-cell">MISSING</div><div class="gap-cell">MISSING</div>
+            <div class="matrix-label">Ponds</div><div class="gap-cell">MISSING</div><div class="gap-cell">MISSING</div>
+          </div>
+          <div class="case-evidence">
+            <span>LINK 648</span>
+            <dl><div><dt>Walking</dt><dd>84</dd></div><div><dt>BUI09 max</dt><dd>0.354 m</dd></div><div><dt>BUI10 max</dt><dd>0.402 m</dd></div></dl>
+          </div>
+          <p class="finding-copy">The graph distinguishes an absent record from a recorded zero effect: Link 648 satisfies the alternative priority rule, but no plan-specific effect was generated for it.</p>
+          <button class="jump-button" type="button" id="inspect-gap">Inspect Link 648 on map →</button>
+        </article>
+
+        <article class="validation-card sensitivity-card">
+          <header><span>02 / SENSITIVITY</span><b>CQ3</b></header>
+          <h2>Aggregation sensitivity</h2>
+          <p>Replace maximum depth with the 95th percentile while keeping the Q4 walking rule and the 0.30 m DN4 threshold fixed.</p>
+          <div class="sensitivity-table" role="table" aria-label="Maximum and 95th percentile aggregation comparison">
+            <div class="t-head">Scenario</div><div class="t-head">DN4 links</div><div class="t-head">Priority links</div><div class="t-head">Reclassified</div>
+            <div>BUI08</div><div id="sens-bui08-dn4">4 → 3</div><div id="sens-bui08-priority">2 → 2</div><div id="sens-bui08-change">1</div>
+            <div>BUI09</div><div id="sens-bui09-dn4">34 → 30</div><div id="sens-bui09-priority">10 → 9</div><div id="sens-bui09-change">6</div>
+            <div>BUI10</div><div id="sens-bui10-dn4">57 → 50</div><div id="sens-bui10-priority">17 → 17</div><div id="sens-bui10-change">10</div>
+          </div>
+          <div class="stability-callout"><span class="ring-chart"><i></i></span><div><strong>Priority membership is largely stable</strong><p>Only one priority link changes across all three scenarios, despite additional flood-class changes.</p></div></div>
+          <div class="switch-evidence">
+            <div><span>LINK 1190 · BUI09</span><strong>DN4 <i>→</i> DN3</strong></div>
+            <div class="depth-compare"><span><small>MAX</small><b>0.303 m</b></span><span><small>P95</small><b>0.283 m</b></span></div>
+          </div>
+          <p class="finding-copy">Using maximum depth identifies a slightly broader priority set; the difference is transparent because the statistic and classification rule remain attached to each record.</p>
+          <button class="jump-button" type="button" id="inspect-sensitivity">Compare Link 1190 on map →</button>
+        </article>
+      </div>
+      <div class="validation-footer"><span>✓</span><p><strong>Original evidence base complete.</strong> All 87 expected plan–scenario–link combinations are represented under the original &gt;100 threshold.</p><small>Full CQ-by-CQ validation: Supplementary Table S1</small></div>
+    </section>
+  </main>
+
+  <footer><span>LEAP · Link-level Evidence Application Profile</span><span>Illustrative research prototype · Tempel case</span></footer>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
