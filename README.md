@@ -24,7 +24,7 @@ The NbS Decision Support Ontology (NbS-DSO) models how flood evidence, costs, an
 - **Decision comparison.** Adjust utility weights and feasibility thresholds, and select rainfall scenarios for minimax regret. Compare the plans supported by all three decision methods.
 - **Decision explanations.** Follow the competency questions (CQ1–CQ8) from evidence to outcome. Export the evaluation settings, results, and evidence references for review.
 
-The interactive Tempel prototype is maintained locally during ongoing research.
+[The interactive Tempel prototype](https://xl9701.github.io/nbs-dso-evidence-explorer/)
 
 ## Author
 
